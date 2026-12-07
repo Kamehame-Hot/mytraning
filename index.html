@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="소방 체력시험 준비 운동 기록 앱">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>소방 체력 트레이너</title>
+<style>
+:root{color-scheme:light;--navy:#172554;--blue:#2563eb;--bg:#f3f5f9;--card:#fff;--muted:#64748b;--line:#e2e8f0;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#0f172a}
+header{background:var(--navy);color:white;padding:22px 18px 18px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:720px;margin:auto;padding:14px 14px 40px}.panel,.exercise{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 8px #0f172a08}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f8fafc;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:24px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;background:var(--green);width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}.day{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font-weight:700}.day.active{background:var(--navy);color:white;border-color:var(--navy)}
+h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}.exercise{padding:13px}.exercise-top{display:flex;align-items:flex-start;gap:10px}.exercise-top input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);margin:1px 0 0}.exercise-name{font-weight:700;flex:1}.goal{font-size:12px;color:var(--muted);margin-top:4px}.actual{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:15px}
+label{font-size:13px}.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:white}textarea.field{min-height:76px;resize:vertical}
+button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:12px 14px;font-weight:650}.btn.secondary{background:#e2e8f0;color:#0f172a}.btn.danger{background:#fee2e2;color:#991b1b}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .btn{flex:1}
+select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px;background:white}
+.history-item{padding:10px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px 16px 25px}
+@media(min-width:600px){main{padding-top:20px}.days{gap:8px}}
+</style>
+</head>
+<body>
+<header><h1>소방 체력 트레이너</h1><p>훈련 기록 · 진행률 · 주간 운동 관리</p></header>
+<main>
+<section class="panel">
+ <div class="stats">
+  <div class="stat"><small>오늘 완료</small><strong id="doneCount">0/0</strong></div>
+  <div class="stat"><small>오늘 진행률</small><strong id="percent">0%</strong></div>
+ </div>
+ <div class="progress"><span id="progressBar"></span></div>
+ <div class="row" style="margin-top:15px"><h2 style="margin:0">훈련 날짜</h2><input id="datePicker" type="date" class="field" style="max-width:165px"></div>
+ <div class="days" id="days"></div>
+ <p class="muted" id="dayLabel" style="margin:10px 0 0"></p>
+</section>
+
+<section class="panel">
+ <div class="row"><h2 id="workoutTitle">월요일 훈련</h2><span class="muted" id="sessionType"></span></div>
+ <div id="exerciseList"></div>
+ <label for="note">오늘의 메모</label>
+ <textarea id="note" class="field" placeholder="컨디션, 통증 여부, 달리기 기록 등을 적어둬" style="margin-top:6px"></textarea>
+ <div class="btnrow" style="margin-top:12px">
+  <button class="btn" id="saveBtn">오늘 기록 저장</button>
+  <button class="btn secondary" id="resetBtn">오늘 기록 초기화</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>주간 기록</h2>
+ <div class="row"><label for="weekSelect">훈련 주차</label><select id="weekSelect"></select></div>
+ <div id="weekSummary" style="margin-top:10px"></div>
+</section>
+
+<section class="panel">
+ <h2>데이터 관리</h2>
+ <p class="muted">기록은 이 휴대폰 브라우저에 저장돼. 기기 변경이나 브라우저 데이터 삭제에 대비해 주기적으로 백업해.</p>
+ <div class="btnrow">
+  <button class="btn secondary" id="exportBtn">기록 백업하기</button>
+  <button class="btn secondary" id="importBtn">백업 불러오기</button>
+  <input type="file" id="importFile" accept="application/json" hidden>
+ </div>
+</section>
+</main>
+<footer>초기 1~2주는 무리하지 말고 2세트부터 시작해. 통증이 생기면 해당 훈련을 중단해.</footer>
+<script src="./app.js"></script>
+</body></html>
